@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kolam Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Kolam Generator</h1>
+            <p>Generate beautiful Kolam patterns using mathematical principles</p>
+        </header>
+        
+        <main>
+            <div class="form-container">
+                <form action="/generate" method="post">
+                    <div class="form-group">
+                        <label for="grid-size">Grid Size:</label>
+                        <select id="grid-size" name="grid_size" class="form-control">
+                            {% for size in [3, 5, 7, 9, 11] %}
+                                <option value="{{ size }}" {% if grid_size == size %}selected{% endif %}>{{ size }}x{{ size }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="pattern">Pattern Type:</label>
+                        <select id="pattern" name="pattern" class="form-control">
+                            <option value="basic" {% if pattern == 'basic' %}selected{% endif %}>Basic</option>
+                            <option value="flower" {% if pattern == 'flower' %}selected{% endif %}>Flower</option>
+                            <option value="star" {% if pattern == 'star' %}selected{% endif %}>Star</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">Generate Kolam</button>
+                </form>
+            </div>
+            
+            <div class="kolam-container">
+                {% if svg %}
+                    <div class="kolam-display">
+                        {{ svg|safe }}
+                    </div>
+                    <div class="kolam-info">
+                        <p>Grid Size: {{ grid_size }}x{{ grid_size }}</p>
+                        <p>Pattern: {{ pattern|title }}</p>
+                    </div>
+                {% else %}
+                    <div class="kolam-placeholder">
+                        <p>Select parameters and click "Generate Kolam" to create your pattern</p>
+                    </div>
+                {% endif %}
+            </div>
+        </main>
+        
+        <footer>
+            <p>Kolam Generator - Educational Tool for Mathematical Art</p>
+        </footer>
+    </div>
+</body>
+</html>

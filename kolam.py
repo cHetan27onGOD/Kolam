@@ -1,148 +1,153 @@
+"""
+Kolam Generator Module
+
+This module provides functionality to generate Kolam patterns as SVG markup.
+Kolam is a traditional Indian art form of geometric patterns.
+"""
 import math
+import os
 
-def generate_kolam(grid_size=7, pattern='basic'):
+def generate_kolam(grid_size=7, pattern='basic') -> str:
     """
-    Generate a Kolam pattern as an SVG string.
-
+    Generate a Kolam pattern as SVG markup.
+    
     Args:
-        grid_size (int): Size of the grid (number of dots in each row/column). Must be odd. Default is 7.
-        pattern (str): Type of pattern to generate: 'basic', 'flower', or 'star'. Default is 'basic'.
-
+        grid_size (int): Size of the grid (must be odd). Default is 7.
+        pattern (str): Type of pattern to generate. Options: 'dots-only', 'basic', 'advanced'.
+                      Default is 'basic'.
+    
     Returns:
-        str: An SVG string representing the Kolam pattern.
+        str: SVG markup as a string.
     """
-    # Ensure grid_size is odd for symmetry
+    # Ensure grid size is odd
     if grid_size % 2 == 0:
         grid_size += 1
-
-    # SVG canvas size and scaling
-    dot_spacing = 40  # Space between dots in pixels
-    padding = 20      # Padding around the grid in pixels
-    canvas_size = grid_size * dot_spacing + 2 * padding
-
-    # Start SVG string
-    svg = f'''
-<svg width="{canvas_size}" height="{canvas_size}" xmlns="http://www.w3.org/2000/svg">
-    <rect width="100%" height="100%" fill="white"/>
-'''
-
-    # Draw grid dots
-    for y in range(grid_size):
-        for x in range(grid_size):
-            cx = x * dot_spacing + padding
-            cy = y * dot_spacing + padding
-            svg += f'<circle cx="{cx}" cy="{cy}" r="3" fill="#333"/>\n'
-
-    # Generate pattern based on type
-    if pattern == 'basic':
-        svg += _generate_basic_pattern(grid_size, dot_spacing, padding)
-    elif pattern == 'flower':
-        svg += _generate_flower_pattern(grid_size, dot_spacing, padding)
-    elif pattern == 'star':
-        svg += _generate_star_pattern(grid_size, dot_spacing, padding)
+    
+    # SVG parameters
+    dot_radius = 3
+    cell_size = 30
+    padding = 20
+    svg_width = grid_size * cell_size + 2 * padding
+    svg_height = grid_size * cell_size + 2 * padding
+    
+    # Start SVG
+    svg = f'<svg width="{svg_width}" height="{svg_height}" xmlns="http://www.w3.org/2000/svg">\n'
+    svg += f'  <rect width="100%" height="100%" fill="#f9f9f9"/>\n'
+    
+    # Generate grid dots
+    dots = _generate_grid_dots(grid_size, cell_size, padding, dot_radius)
+    svg += dots
+    
+    # Generate pattern based on selection
+    if pattern == 'dots-only':
+        # Only dots, no lines
+        pass
+    elif pattern == 'basic':
+        svg += _generate_basic_pattern(grid_size, cell_size, padding)
+    elif pattern == 'advanced':
+        svg += _generate_advanced_pattern(grid_size, cell_size, padding)
     else:
-        svg += _generate_basic_pattern(grid_size, dot_spacing, padding)
-
-    # Close SVG
+        # Default to basic if pattern is not recognized
+        svg += _generate_basic_pattern(grid_size, cell_size, padding)
+    
+    # End SVG
     svg += '</svg>'
     return svg
 
+def _generate_grid_dots(grid_size, cell_size, padding, dot_radius):
+    """Generate SVG for grid dots."""
+    svg = '  <!-- Grid Dots -->\n'
+    for i in range(grid_size):
+        for j in range(grid_size):
+            x = j * cell_size + padding
+            y = i * cell_size + padding
+            svg += f'  <circle cx="{x}" cy="{y}" r="{dot_radius}" fill="#333"/>\n'
+    return svg
 
-def _generate_basic_pattern(grid_size, dot_spacing, padding):
-    pattern = ''
+def _generate_basic_pattern(grid_size, cell_size, padding):
+    """Generate a basic Kolam pattern."""
+    svg = '  <!-- Basic Pattern -->\n'
+    svg += '  <path d="'
+    
+    # Create a simple pattern connecting dots in a zigzag pattern
     center = grid_size // 2
+    
+    # Start from center
+    start_x = center * cell_size + padding
+    start_y = center * cell_size + padding
+    svg += f'M {start_x} {start_y} '
+    
+    # Create a spiral pattern
+    for i in range(1, center + 1):
+        # Move right
+        svg += f'L {(center + i) * cell_size + padding} {center * cell_size + padding} '
+        # Move down
+        svg += f'L {(center + i) * cell_size + padding} {(center + i) * cell_size + padding} '
+        # Move left
+        svg += f'L {(center - i) * cell_size + padding} {(center + i) * cell_size + padding} '
+        # Move up
+        svg += f'L {(center - i) * cell_size + padding} {(center - i) * cell_size + padding} '
+        # Move right to close the loop
+        svg += f'L {(center + i + 1) * cell_size + padding} {(center - i) * cell_size + padding} '
+    
+    svg += '" fill="none" stroke="#e91e63" stroke-width="2" />\n'
+    return svg
 
-    for i in range(center):
-        x1 = (center - i) * dot_spacing + padding
-        y1 = (center - i) * dot_spacing + padding
-        x2 = (center + i) * dot_spacing + padding
-        y2 = (center - i) * dot_spacing + padding
-        x3 = (center + i) * dot_spacing + padding
-        y3 = (center + i) * dot_spacing + padding
-        x4 = (center - i) * dot_spacing + padding
-        y4 = (center + i) * dot_spacing + padding
-
-        path_color = f"hsl({(i * 30) % 360}, 70%, 50%)"
-        path_width = 2 + (center - i) / 2
-
-        pattern += f'''
-    <path d="M{x1},{y1} L{x2},{y2} L{x3},{y3} L{x4},{y4} Z" 
-          fill="none" stroke="{path_color}" stroke-width="{path_width}" 
-          stroke-linecap="round"/>
-    '''
-    return pattern
-
-
-def _generate_flower_pattern(grid_size, dot_spacing, padding):
-    pattern = ''
-    center = grid_size // 2
-    center_x = center * dot_spacing + padding
-    center_y = center * dot_spacing + padding
-
-    num_petals = min(grid_size - 2, 8)
-    radius = (grid_size // 2) * dot_spacing * 0.8
-
+def _generate_advanced_pattern(grid_size, cell_size, padding):
+    """Generate an advanced Kolam pattern with more complex geometry."""
+    svg = '  <!-- Advanced Pattern -->\n'
+    
+    # Use a flower-like pattern
+    center_x = (grid_size // 2) * cell_size + padding
+    center_y = (grid_size // 2) * cell_size + padding
+    radius = (grid_size // 2) * cell_size * 0.8
+    
+    # Create flower petals
+    svg += '  <path d="'
+    num_petals = 8
     for i in range(num_petals):
-        angle1 = (i * 360 / num_petals) * (math.pi / 180)
-        angle2 = ((i + 1) * 360 / num_petals) * (math.pi / 180)
-
-        x1 = center_x + radius * 0.8 * math.cos(angle1)
-        y1 = center_y + radius * 0.8 * math.sin(angle1)
-        x2 = center_x + radius * 0.8 * math.cos(angle2)
-        y2 = center_y + radius * 0.8 * math.sin(angle2)
-        cx = center_x + radius * 1.2 * math.cos((angle1 + angle2) / 2)
-        cy = center_y + radius * 1.2 * math.sin((angle1 + angle2) / 2)
-
-        path_color = f"hsl({(i * 45) % 360}, 70%, 50%)"
-
-        pattern += f'''
-    <path d="M{center_x},{center_y} Q{cx},{cy} {x1},{y1}" 
-          fill="none" stroke="{path_color}" stroke-width="2" 
-          stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M{center_x},{center_y} Q{cx},{cy} {x2},{y2}" 
-          fill="none" stroke="{path_color}" stroke-width="2" 
-          stroke-linecap="round" stroke-linejoin="round"/>
-    '''
-    return pattern
-
-
-def _generate_star_pattern(grid_size, dot_spacing, padding):
-    pattern = ''
-    center = grid_size // 2
-    center_x = center * dot_spacing + padding
-    center_y = center * dot_spacing + padding
-
-    num_points = min(grid_size * 2, 16)
-    outer_radius = (grid_size // 2) * dot_spacing * 0.9
-    inner_radius = outer_radius * 0.4
-
-    path = f"M"
-    for i in range(num_points * 2):
-        angle = (i * 360 / (num_points * 2)) * (math.pi / 180)
-        radius = outer_radius if i % 2 == 0 else inner_radius
-        x = center_x + radius * math.cos(angle)
-        y = center_y + radius * math.sin(angle)
-        path += f"{x},{y} "
+        angle = 2 * math.pi * i / num_petals
+        next_angle = 2 * math.pi * (i + 1) / num_petals
+        
+        # Outer point
+        outer_x = center_x + radius * math.cos(angle)
+        outer_y = center_y + radius * math.sin(angle)
+        
+        # Control points for curve
+        ctrl1_x = center_x + radius * 0.8 * math.cos(angle + math.pi/8)
+        ctrl1_y = center_y + radius * 0.8 * math.sin(angle + math.pi/8)
+        
+        ctrl2_x = center_x + radius * 0.8 * math.cos(next_angle - math.pi/8)
+        ctrl2_y = center_y + radius * 0.8 * math.sin(next_angle - math.pi/8)
+        
+        # Next outer point
+        next_outer_x = center_x + radius * math.cos(next_angle)
+        next_outer_y = center_y + radius * math.sin(next_angle)
+        
         if i == 0:
-            path += "L"
-    path += "Z"
+            svg += f'M {outer_x} {outer_y} '
+        
+        # Create a curved petal
+        svg += f'C {ctrl1_x} {ctrl1_y}, {ctrl2_x} {ctrl2_y}, {next_outer_x} {next_outer_y} '
+    
+    svg += 'Z" fill="none" stroke="#3f51b5" stroke-width="2" />\n'
+    
+    # Add inner circles
+    svg += f'  <circle cx="{center_x}" cy="{center_y}" r="{radius * 0.5}" fill="none" stroke="#009688" stroke-width="2" />\n'
+    svg += f'  <circle cx="{center_x}" cy="{center_y}" r="{radius * 0.3}" fill="none" stroke="#ff9800" stroke-width="2" />\n'
+    
+    return svg
 
-    pattern += f'''
-    <path d="{path}" fill="none" stroke="#4B0082" stroke-width="2" stroke-linejoin="round"/>
-    '''
-
-    for i in range(num_points):
-        angle = (i * 360 / num_points) * (math.pi / 180)
-        x = center_x + outer_radius * 1.1 * math.cos(angle)
-        y = center_y + outer_radius * 1.1 * math.sin(angle)
-        pattern += f'<circle cx="{x}" cy="{y}" r="3" fill="#CD5C5C"/>\n'
-
-    return pattern
-
-
-# Example usage
+# Test code to run when the module is executed directly
 if __name__ == "__main__":
-    svg_code = generate_kolam(grid_size=7, pattern='flower')
-    with open("kolam.svg", "w") as f:
-        f.write(svg_code)
-    print("Kolam SVG saved as kolam.svg")
+    # Generate and save a basic pattern
+    basic_svg = generate_kolam(grid_size=9, pattern='basic')
+    with open('basic_kolam.svg', 'w') as f:
+        f.write(basic_svg)
+    print(f"Basic Kolam saved to {os.path.abspath('basic_kolam.svg')}")
+    
+    # Generate and save an advanced pattern
+    advanced_svg = generate_kolam(grid_size=11, pattern='advanced')
+    with open('advanced_kolam.svg', 'w') as f:
+        f.write(advanced_svg)
+    print(f"Advanced Kolam saved to {os.path.abspath('advanced_kolam.svg')}")

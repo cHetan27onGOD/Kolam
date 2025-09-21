@@ -2,13 +2,15 @@
 
 /* Color Variables */
 :root {
-  --color-primary: #4B0082; /* Indigo */
-  --color-secondary: #CD5C5C; /* Terracotta */
-  --color-background: #F8F9FA; /* Light background */
+  --color-primary: #3f51b5; /* Indigo */
+  --color-secondary: #e91e63; /* Pink */
+  --color-accent: #009688; /* Teal */
+  --color-background: #f9f9f9; /* Light background */
   --color-text: #333333; /* Dark slate for text */
   --color-border: #DDDDDD; /* Light border color */
   --color-success: #28A745; /* Green for success states */
   --color-info: #17A2B8; /* Blue for info states */
+  --color-error: #dc3545; /* Red for error states */
   
   /* Spacing Variables */
   --space-xs: 0.25rem;
@@ -95,6 +97,70 @@ main {
 label {
   display: block;
   margin-bottom: var(--space-xs);
+  font-weight: 500;
+}
+
+.form-control {
+  width: 100%;
+  padding: var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  font-size: 1rem;
+}
+
+.btn-primary {
+  background-color: var(--color-primary);
+  color: white;
+  border: none;
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+
+.btn-primary:hover {
+  background-color: #303f9f;
+}
+
+/* Kolam Display */
+.kolam-container {
+  background-color: white;
+  border-radius: 8px;
+  padding: var(--space-lg);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.kolam-display {
+  width: 100%;
+  min-height: 300px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: var(--space-md);
+}
+
+.kolam-placeholder {
+  text-align: center;
+  color: #666;
+}
+
+.kolam-info {
+  text-align: center;
+  margin-top: var(--space-md);
+}
+
+.loading {
+  color: var(--color-info);
+  font-weight: 500;
+}
+
+.error {
+  color: var(--color-error);
   font-weight: 500;
 }
 

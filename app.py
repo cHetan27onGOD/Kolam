@@ -1,35 +1,42 @@
-from flask import Flask, render_template, request
-from kolam import generate_kolam  # Make sure kolam.py is in the same folder
+"""
+Flask application for Kolam Generator.
+Provides web interface to generate Kolam patterns as SVG.
+"""
+from flask import Flask, render_template, request, jsonify
+from kolam import generate_kolam
 
 app = Flask(__name__)
 
 @app.route('/')
 def index():
-    """Serve the main UI page with the Kolam generator form."""
-    return render_template('index.html', svg=None, grid_size=7, pattern='basic')
+    """Render the main page with the form."""
+    return render_template('index.html')
 
-@app.route('/generate', methods=['GET', 'POST'])
+@app.route('/generate', methods=['POST'])
 def generate():
-    """Generate a Kolam SVG based on user parameters."""
-    # Get parameters from GET or POST
-    if request.method == 'POST':
-        try:
-            grid_size = int(request.form.get('grid_size', 7))
-        except ValueError:
-            grid_size = 7
+    """Generate a Kolam SVG based on form input."""
+    try:
+        # Get form data
+        grid_size = int(request.form.get('grid_size', 7))
         pattern = request.form.get('pattern', 'basic')
-    else:  # GET request
-        try:
-            grid_size = int(request.args.get('grid_size', 7))
-        except ValueError:
-            grid_size = 7
-        pattern = request.args.get('pattern', 'basic')
-
-    # Generate the Kolam SVG
-    svg = generate_kolam(grid_size=grid_size, pattern=pattern)
-
-    # Render the SVG in the template
-    return render_template('index.html', svg=svg, grid_size=grid_size, pattern=pattern)
+        
+        # Validate input
+        if grid_size < 3 or grid_size > 21:
+            grid_size = 7  # Default if out of range
+        
+        # Generate the SVG
+        svg = generate_kolam(grid_size=grid_size, pattern=pattern)
+        
+        # Return the SVG as JSON
+        return jsonify({
+            'success': True,
+            'svg': svg
+        })
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 400
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(host='0.0.0.0', port=5000, debug=True)

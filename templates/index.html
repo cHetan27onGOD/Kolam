@@ -31,9 +31,18 @@
                             <option value="dots-only">Dots Only</option>
                             <option value="basic" selected>Basic</option>
                             <option value="advanced">Advanced</option>
+                            <option value="floral">Floral</option>
+                            <option value="geometric">Geometric</option>
+                            <option value="star">Star</option>
+                            <option value="custom">Custom (Upload Image)</option>
                         </select>
                     </div>
                     
+                    <div id="image-upload-container" class="form-group" style="display: none;">
+                        <label for="image-upload">Upload Image:</label>
+                        <input type="file" id="image-upload" name="image" accept=".jpg,.jpeg,.png" class="form-control">
+                        <small class="form-text">Upload an image for ML-based pattern generation (max 5MB)</small>
+                    </div>
                     <button type="submit" class="btn-primary">Generate Kolam</button>
                 </form>
             </div>
@@ -62,6 +71,17 @@
             const kolam = document.getElementById('kolam-display');
             const gridSizeInfo = document.getElementById('grid-size-info');
             const patternInfo = document.getElementById('pattern-info');
+            const patternSelect = document.getElementById('pattern');
+            const imageUploadContainer = document.getElementById('image-upload-container');
+            
+            // Show/hide image upload based on pattern selection
+            patternSelect.addEventListener('change', function() {
+                if (this.value === 'custom') {
+                    imageUploadContainer.style.display = 'block';
+                } else {
+                    imageUploadContainer.style.display = 'none';
+                }
+            });
             
             form.addEventListener('submit', function(e) {
                 e.preventDefault();

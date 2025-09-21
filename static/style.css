@@ -108,6 +108,27 @@ label {
   font-size: 1rem;
 }
 
+input[type="file"].form-control {
+  padding: var(--space-xs);
+  border: 1px dashed var(--color-border);
+  background-color: #f5f5f5;
+}
+
+.form-text {
+  display: block;
+  margin-top: var(--space-xs);
+  font-size: 0.8rem;
+  color: #666;
+}
+
+.form-control {
+  width: 100%;
+  padding: var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  font-size: 1rem;
+}
+
 .btn-primary {
   background-color: var(--color-primary);
   color: white;

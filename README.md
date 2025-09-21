@@ -1,22 +1,36 @@
-# Kolam Generator MVP
+# Kolam Generator
 
-A simple web application that generates Kolam patterns using mathematical principles. This educational tool allows users to create traditional Indian Kolam designs by adjusting grid size and pattern type.
+A simple web application that generates Kolam patterns based on grid size and pattern type.
+
+## Build Instructions
+
+Build the Docker image:
+
+```
+docker build -t kolam-generator .
+```
+
+## Run Instructions
+
+Run the container:
+
+```
+docker run -p 5000:5000 kolam-generator
+```
+
+## Access Instructions
+
+Open your browser and navigate to:
+
+```
+http://localhost:5000
+```
 
 ## Features
 
-- Generate Kolam patterns with adjustable grid size
-- Choose from multiple pattern types (Basic, Flower, Star)
-- Real-time SVG rendering
-- Responsive design for desktop and mobile devices
-
-## Requirements
-
-- Python 3.6 or higher
-- Flask
-
-## Installation
-
-1. Clone this repository or download the source code
+- Three pattern types: dots-only, basic, and advanced
+- Adjustable grid size
+- SVG output
 
 2. Create a virtual environment (recommended)
    ```
